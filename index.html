@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Северск Сегодня — городской онлайн-журнал</title>
+<meta name="description" content="Новости Северска, афиша, места города, история и мнения жителей. Городской онлайн-журнал «Северск Сегодня».">
+<style>
+  :root{
+    --navy:#0d1b3e; --navy-2:#132a5c; --blue:#3fa9f5; --blue-soft:#e8f4fe;
+    --accent:#ff9f1c; --accent-2:#ffd166; --text:#1b2338; --muted:#6b7690;
+    --line:#e2e8f2; --bg:#f6f9fd; --white:#fff;
+    --radius:16px; --shadow:0 6px 24px rgba(13,27,62,.08);
+    --shadow-lg:0 14px 40px rgba(13,27,62,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+    color:var(--text);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input,textarea,select{font:inherit;color:inherit}
+  .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+
+  /* HEADER */
+  header{position:sticky;top:0;z-index:50;background:rgba(13,27,62,.96);
+    backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+  .topbar{display:flex;align-items:center;gap:24px;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;white-space:nowrap}
+  .logo-mark{width:34px;height:34px;border-radius:10px;flex:none;
+    background:linear-gradient(135deg,var(--blue),var(--accent));
+    display:grid;place-items:center;font-size:17px;color:#08122a}
+  .logo span{color:var(--accent-2)}
+  nav.main{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+  nav.main::-webkit-scrollbar{display:none}
+  nav.main a{padding:8px 12px;border-radius:10px;font-size:14.5px;color:#c9d6ee;white-space:nowrap;transition:.18s}
+  nav.main a:hover,nav.main a.active{background:rgba(255,255,255,.1);color:#fff}
+  .search-box{position:relative;flex:none}
+  .search-box input{width:200px;padding:9px 14px 9px 36px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);
+    color:#fff;font-size:14px;transition:.2s}
+  .search-box input::placeholder{color:#8fa3c6}
+  .search-box input:focus{outline:none;width:240px;background:rgba(255,255,255,.14);border-color:var(--blue)}
+  .search-box .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6;font-size:14px}
+
+  /* HERO */
+  .hero{background:
+      radial-gradient(900px 400px at 85% -10%,rgba(63,169,245,.35),transparent 60%),
+      radial-gradient(700px 380px at 10% 110%,rgba(255,159,28,.22),transparent 60%),
+      linear-gradient(160deg,var(--navy),var(--navy-2));
+    color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
+  .hero-inner{position:relative;z-index:1;max-width:720px}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    padding:6px 12px;border-radius:99px;background:rgba(255,159,28,.16);
+    color:var(--accent-2);border:1px solid rgba(255,159,28,.35);margin-bottom:18px}
+  .hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.12;letter-spacing:-.5px;margin-bottom:16px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:#b9c9e6;font-size:17px;max-width:560px;margin-bottom:28px}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;
+    font-weight:600;font-size:15px;border:none;cursor:pointer;transition:.2s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#2a1a00;
+    box-shadow:0 8px 22px rgba(255,159,28,.3)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,159,28,.4)}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18)}
+
+  /* SECTIONS */
+  section.block{padding:56px 0}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    margin-bottom:28px;flex-wrap:wrap}
+  .sec-head h2{font-size:clamp(23px,2.6vw,31px);letter-spacing:-.3px;line-height:1.2}
+  .sec-head h2 span{color:var(--blue)}
+  .sec-head p{color:var(--muted);font-size:15px;margin-top:6px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .chip{padding:7px 15px;border-radius:99px;border:1px solid var(--line);background:var(--white);
+    font-size:14px;color:var(--muted);cursor:pointer;transition:.18s}
+  .chip:hover{border-color:var(--blue);color:var(--navy)}
+  .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+  /* CARDS */
+  .grid{display:grid;gap:22px}
+  .grid-3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .grid-2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:.22s}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:#cfe1f5}
+  .card-media{height:150px;display:grid;place-items:center;font-size:44px;
+    background:linear-gradient(135deg,#dceafb,#eef6ff);position:relative}
+  .card-media.alt{background:linear-gradient(135deg,#e6f0ff,#f7fbff)}
+  .card-media.warm{background:linear-gradient(135deg,#fff0d9,#fff8ec)}
+  .card-tag{position:absolute;top:12px;left:12px;background:rgba(13,27,62,.85);color:#fff;
+    font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    padding:5px 10px;border-radius:8px}
+  .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .card-date{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+  .card h3{font-size:17.5px;line-height:1.35;letter-spacing:-.2px}
+  .card p{font-size:14.5px;color:var(--muted);flex:1}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:6px;font-size:13.5px}
+  .src{color:var(--blue);font-weight:600}
+  .src:hover{color:var(--navy)}
+
+  /* EVENT */
+  .event{display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;
+    background:var(--white);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;transition:.2s}
+  .event:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+  .event-date{text-align:center;background:var(--blue-soft);border-radius:12px;padding:8px 4px;color:var(--navy)}
+  .event-date b{display:block;font-size:22px;line-height:1.1}
+  .event-date small{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--blue);font-weight:700}
+  .event h3{font-size:16.5px;margin-bottom:3px}
+  .event .meta{font-size:13.5px;color:var(--muted)}
+  .event .when{white-space:nowrap;font-weight:700;color:var(--navy);font-size:14px}
+
+  /* TIMELINE */
+  .timeline{position:relative;padding-left:26px;border-left:2px solid var(--line);display:grid;gap:26px}
+  .tl-item{position:relative}
+  .tl-item::before{content:'';position:absolute;left:-33px;top:6px;width:12px;height:12px;
+    border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--accent)}
+  .tl-year{font-weight:800;color:var(--blue);font-size:15px;letter-spacing:.5px}
+  .tl-item h3{font-size:17px;margin:4px 0 6px}
+  .tl-item p{color:var(--muted);font-size:14.5px}
+
+  /* FORMS */
+  .form-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--navy)}
+  .field input,.field textarea,.field select{width:100%;padding:11px 14px;border:1px solid var(--line);
+    border-radius:11px;background:#fbfdff;font-size:14.5px;transition:.18s}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--blue);
+    background:#fff;box-shadow:0 0 0 3px rgba(63,169,245,.15)}
+  .field textarea{resize:vertical;min-height:96px}
+  .opinion{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .opinion .who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--blue),var(--accent));color:#08122a;font-weight:800;font-size:15px}
+  .opinion .who b{font-size:14.5px}
+  .opinion .who span{font-size:12.5px;color:var(--muted);display:block}
+  .opinion p{font-size:14.5px;color:#3c465e}
+
+  /* SUBSCRIBE */
+  .subscribe{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;
+    border-radius:20px;padding:38px;display:flex;gap:26px;align-items:center;
+    justify-content:space-between;flex-wrap:wrap;position:relative;overflow:hidden}
+  .subscribe h3{font-size:24px;margin-bottom:6px;position:relative}
+  .subscribe p{color:#b9c9e6;font-size:14.5px;position:relative;max-width:420px}
+  .sub-form{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+  .sub-form input{padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.1);color:#fff;min-width:230px;font-size:14.5px}
+  .sub-form input::placeholder{color:#93a6c8}
+  .sub-form input:focus{outline:none;border-color:var(--blue);background:rgba(255,255,255,.16)}
+
+  /* FOOTER */
+  footer{background:var(--navy);color:#a9bcdb;padding:44px 0 26px;margin-top:20px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;margin-bottom:32px}
+  footer h4{color:#fff;font-size:15px;margin-bottom:12px}
+  footer a{font-size:14px;display:block;padding:3px 0;transition:.15s}
+  footer a:hover{color:var(--accent-2)}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;display:flex;
+    justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#7f92b3}
+  #adminLink{cursor:pointer}
+  #adminLink:hover{color:var(--accent-2)}
+
+  /* ADMIN */
+  .admin{display:none;background:#fff;border:2px dashed var(--accent);border-radius:var(--radius);
+    padding:24px;margin-top:24px}
+  .admin.open{display:block}
+  .admin h3{margin-bottom:16px;font-size:19px}
+  .admin-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .admin-list{margin-top:20px;display:grid;gap:8px}
+  .admin-item{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:10px 14px;background:var(--bg);border-radius:10px;font-size:14px}
+  .admin-item button{border:none;background:#ffe3e3;color:#c0392b;border-radius:8px;
+    padding:5px 11px;font-size:13px;cursor:pointer;font-weight:600}
+  .admin-item button:hover{background:#ffd0d0}
+
+  .empty{color:var(--muted);font-size:15px;padding:24px 0;text-align:center}
+  .note{font-size:13.5px;color:var(--muted);margin-top:14px}
+
+  @media (max-width:900px){
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .event{grid-template-columns:70px 1fr;gap:14px}
+    .event .when{grid-column:2}
+  }
+  @media (max-width:760px){
+    .topbar{height:auto;padding:12px 0;flex-wrap:wrap;gap:12px}
+    nav.main{order:3;width:100%}
+    .search-box{flex:1;margin-left:auto}
+    .search-box input,.search-box input:focus{width:100%}
+    .hero{padding:44px 0 52px}
+    section.block{padding:40px 0}
+    .admin-row{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr}
+    .subscribe{padding:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a href="#home" class="logo"><div class="logo-mark">🏙</div>Северск <span>Сегодня</span></a>
+    <nav class="main" id="nav">
+      <a href="#home" class="active">Главная</a>
+      <a href="#news">Новости</a>
+      <a href="#articles">Статьи</a>
+      <a href="#afisha">Афиша</a>
+      <a href="#places">Места</a>
+      <a href="#history">История</a>
+      <a href="#opinions">Мнения</a>
+      <a href="#about">О сайте</a>
+    </nav>
+    <div class="search-box">
+      <span class="ico">🔍</span>
+      <input type="search" id="search" placeholder="Поиск по Северску…" autocomplete="off">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap hero-inner">
+      <div class="badge">● Городской онлайн-журнал · Северск, Томская область</div>
+      <h1>Всё о Северске — <em>каждый день</em></h1>
+      <p>Новости ЗАТО, афиша, места города, история и мнения жителей. Только то, что происходит здесь.</p>
+      <div class="hero-actions">
+        <a href="#news" class="btn btn-primary">Читать новости →</a>
+        <a href="#afisha" class="btn btn-ghost">Афиша</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="news">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Городские <span>новости</span></h2>
+          <p>Что происходит в Северске прямо сейчас</p>
+        </div>
+      </div>
+      <div class="chips" id="newsChips"></div>
+      <div class="grid grid-3" id="newsGrid"></div>
+      <p class="note">Источник новостей — <a href="http://vseverske.info/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">vseverske.info</a>. Заголовки ведут на оригинальные публикации.</p>
+    </div>
+  </section>
+
+  <section class="block" id="articles" style="background:#fff;border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Статьи и <span>разборы</span></h2>
+          <p>Длинные тексты о людях, районах и городских привычках</p>
+        </div>
+      </div>
+      <div class="grid grid-3" id="articlesGrid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="afisha">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Афиша <span>событий</span></h2>
+          <p>Спорт, культура и городские инициативы</p>
+        </div>
+      </div>
+      <div class="grid" id="afishaList" style="gap:14px"></div>
+    </div>
+  </section>
+
+  <section class="block" id="places" style="background:#fff;border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Каталог <span>мест</span></h2>
+          <p>Музеи, театры, парки и спорт в Северске</p>
+        </div>
+      </div>
+      <div class="chips" id="placeChips"></div>
+      <div class="grid grid-3" id="placesGrid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="history">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>История <span>города</span></h2>
+          <p>Как появился Северск и каким стал</p>
+        </div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <section class="block" id="opinions" style="background:#fff;border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Мнения <span>жителей</span></h2>
+          <p>Говорят те, кто здесь живёт</p>
+        </div>
+      </div>
+      <div class="grid grid-2" style="align-items:start">
+        <div class="form-card">
+          <h3 style="font-size:17px;margin-bottom:14px">Оставить мнение</h3>
+          <form id="opinionForm">
+            <div class="field">
+              <label for="opName">Ваше имя</label>
+              <input id="opName" type="text" placeholder="Например, Анна" required maxlength="40">
+            </div>
+            <div class="field">
+              <label for="opText">Мнение о городе</label>
+              <textarea id="opText" placeholder="Что вам нравится или чего не хватает в Северске?" required maxlength="600"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Отправить</button>
+          </form>
+        </div>
+        <div class="grid" id="opinionsList" style="gap:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="subscribe">
+        <div>
+          <h3>Дайджест раз в неделю</h3>
+          <p>Главное о Северске — одним письмом по пятницам. Без спама, отписаться можно в один клик.</p>
+        </div>
+        <form class="sub-form" id="subForm">
+          <input type="email" id="subEmail" placeholder="ваш@email.ru" required>
+          <button type="submit" class="btn btn-primary">Подписаться</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>О <span>сайте</span></h2>
+          <p>Кто мы и зачем это всё</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-card">
+          <h3 style="font-size:18px;margin-bottom:10px">«Северск Сегодня»</h3>
+          <p style="color:var(--muted);font-size:15px">
+            Независимый городской онлайн-журнал о Северске — закрытом городе в Томской области.
+            Пишем о том, что влияет на жизнь здесь: транспорт, благоустройство, культура,
+            образование, спорт и люди, которые делают город лучше.
+          </p>
+        </div>
+        <div class="form-card">
+          <h3 style="font-size:18px;margin-bottom:10px">Редакция</h3>
+          <p style="color:var(--muted);font-size:15px;margin-bottom:12px">
+            Присылайте новости, фото и идеи — мы открыты к сотрудничеству.
+          </p>
+          <p style="color:var(--muted);font-size:14.5px">
+            Почта: <b style="color:var(--navy)">hello@seversk.today</b><br>
+            Телеграм: <b style="color:var(--navy)">@seversk_today</b>
+          </p>
+        </div>
+      </div>
+
+      <div class="admin" id="adminPanel">
+        <h3>⚙️ Панель администратора</h3>
+        <div class="admin-row">
+          <div class="field"><label for="adTitle">Заголовок новости</label>
+            <input id="adTitle" type="text" placeholder="Например: В Северске открыли новый сквер"></div>
+          <div class="field"><label for="adCat">Категория</label>
+            <select id="adCat">
+              <option>Город</option><option>Транспорт</option><option>Культура</option>
+              <option>Спорт</option><option>Образование</option><option>Происшествия</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="adText">Краткое описание</label>
+          <textarea id="adText" placeholder="1–2 предложения о чём новость"></textarea></div>
+        <button class="btn btn-primary" id="adAdd">Добавить новость</button>
+        <div class="admin-list" id="adminList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Северск Сегодня</h4>
+        <p style="font-size:14px;max-width:320px">Городской онлайн-журнал о Северске (ЗАТО, Томская область). Новости, афиша, места и мнения жителей.</p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <a href="#news">Новости</a><a href="#articles">Статьи</a>
+        <a href="#afisha">Афиша</a><a href="#places">Каталог мест</a>
+      </div>
+      <div>
+        <h4>Город</h4>
+        <a href="#history">История Северска</a>
+        <a href="http://vseverske.info/" target="_blank" rel="noopener">vseverske.info</a>
+        <a href="#opinions">Мнения жителей</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 «Северск Сегодня». Демо-проект городского медиа.</span>
+      <span id="adminLink">Панель администратора</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- ДАННЫЕ ---------- */
+const NEWS = [
+  {cat:'Образование', date:'8 декабря 2026', icon:'🚌', tone:'',
+   title:'Две школы Северска получили новые микроавтобусы',
+   text:'Губернатор Томской области вручил ключи от нового транспорта. Школа № 84 получила ГАЗель на 12 мест, школа № 87 — GAZelle NN на 17 мест.',
+   url:'http://vseverske.info/43404-dve-shkoly-severska-poluchili-novye-mikroavtobusy.html'},
+  {cat:'Спорт', date:'декабрь 2026', icon:'🥊', tone:'warm',
+   title:'Северчанка завоевала медаль чемпионата России по кикбоксингу',
+   text:'В соревнованиях участвовали около 650 спортсменов из 59 регионов страны. Северская спортсменка поднялась на пьедестал.',
+   url:'http://vseverske.info/43403-severchanka-zavoevala-medal-chempionata-rossii-po-kikboksingu.html'},
+  {cat:'Город', date:'декабрь 2026', icon:'📣', tone:'alt',
+   title:'Северчанам предлагают придумать имя новому спортивному объекту',
+   text:'Голосование за название проходит с 7 по 10 декабря. Свои варианты можно предложить в официальной группе города.',
+   url:'http://vseverske.info/43405-severchanam-predlagayut-vmeste-pridumat-imya-novomu-sportivnomu-obektu-goroda.html'},
+  {cat:'Город', date:'декабрь 2026', icon:'🏆', tone:'warm',
+   title:'Названы победители конкурса «Человек года СХК — 2026»',
+   text:'Итоги XVII корпоративного конкурса подвели на торжественной церемонии. Награды получили сотрудники Сибирского химического комбината.',
+   url:'http://vseverske.info/43400-nazvany-pobediteli-konkursa-chelovek-goda-sxk-2026.html'},
+  {cat:'Образование', date:'декабрь 2026', icon:'⚛️', tone:'',
+   title:'Команда из Северска выступила в финале инженерного фестиваля Росатома',
+   text:'Школьники представили проект на фестивале «Энергия — 2035» и вошли в число лучших команд.',
+   url:'http://vseverske.info/43399-komanda-iz-severska-uspeshno-vystupila-v-finale-inzhenernogo-festivalya-shkoly-rosatoma.html'},
+  {cat:'Образование', date:'декабрь 2026', icon:'🕯', tone:'alt',
+   title:'В школе № 84 Северска открыта парта Героя',
+   text:'Парту посвятили выпускнику школы, погибшему в 2002 году при исполнении воинского долга.',
+   url:'http://vseverske.info/43393-v-shkole-84-severska-otkryta-parta-geroya.html'},
+  {cat:'Спорт', date:'5 декабря 2026', icon:'🎿', tone:'',
+   title:'На лыжной базе «Янтарь» открыли зимний спортивный сезон',
+   text:'Торжественное открытие сезона собрало любителей лыж: для гостей подготовили трассы и праздничную программу.',
+   url:'http://vseverske.info/43390-5-dekabrya-na-lyzhnoj-baze-yantar-sostoitsya-torzhestvennoe-otkrytie-zimnego-sportivnogo-sezona.html'},
+  {cat:'Город', date:'декабрь 2026', icon:'⚖️', tone:'alt',
+   title:'Прокуратура отстояла в суде жилищные права сироты',
+   text:'Апелляционная инстанция поддержала требования надзорного органа о предоставлении жилья.',
+   url:'http://vseverske.info/43406-prokuratura-otstoyala-v-sude-apellyacionnoj-instancii-zhilishhnye-prava-siroty.html'},
+  {cat:'Происшествия', date:'декабрь 2026', icon:'⚠️', tone:'warm',
+   title:'23-летняя северчанка стала жертвой мошенников при покупке билета на стендап',
+   text:'Девушка перевела около 120 тысяч рублей, поверив в «бронь» билета. Полиция проводит проверку.',
+   url:'http://vseverske.info/43389-23-letnyaya-severchanka-stala-zhertvoj-moshennikov-pri-popytke-kupit-bilet-na-stendap.html'},
+  {cat:'Город', date:'декабрь 2026', icon:'👮', tone:'',
+   title:'Опубликован график приёма граждан руководством УМВД на декабрь',
+   text:'Приём ведётся по предварительной записи. Телефоны для записи: 77-92-86, 77-92-68.',
+   url:'http://vseverske.info/43395-grafik-priema-grazhdan-rukovodyashhim-sostavom-umvd-na-dekabr.html'}
+];
+
+const ARTICLES = [
+  {icon:'🏙', tone:'', title:'ЗАТО и повседневность: как устроена жизнь в закрытом городе',
+   text:'Пропускной режим, режимные предприятия и своя особая атмосфера — разбираем, чем Северск отличается от обычного областного центра.'},
+  {icon:'⚛️', tone:'alt', title:'Сибирский химический комбинат: город, который построили вокруг завода',
+   text:'Как предприятие определило планировку города, его районы, школы и судьбы нескольких поколений северчан.'},
+  {icon:'🌲', tone:'warm', title:'Зелёный Северск: где гулять, когда хочется тишины',
+   text:'Природный парк, городской сад и набережные — маршруты для прогулок в выходной.'}
+];
+
+const AFISHA = [
+  {d:'05', m:'дек', title:'Открытие зимнего сезона на лыжной базе «Янтарь»',
+   meta:'Лыжная база «Янтарь» · спорт', when:'5 декабря'},
+  {d:'07', m:'дек', title:'Голосование за название нового спортивного объекта',
+   meta:'Онлайн · городская инициатива', when:'7–10 декабря'},
+  {d:'26', m:'ноя', title:'Премия «Новые созидатели — 2026»: голосование за соискателей',
+   meta:'Онлайн · до 6 декабря', when:'до 6 декабря'}
+];
+
+const PLACES = [
+  {cat:'Культура', icon:'🏛', tone:'', title:'Музей города Северска', rate:'4,6',
+   text:'Главный краеведческий музей города: история ЗАТО, быт и люди.'},
+  {cat:'Культура', icon:'🎭', tone:'alt', title:'Северский музыкальный театр', rate:'4,6',
+   text:'Музыкальные спектакли и постановки для всей семьи.'},
+  {cat:'Культура', icon:'⚛️', tone:'', title:'Музей истории Сибирского химического комбината', rate:'4,3',
+   text:'Экспозиция об истории предприятия и атомной отрасли в городе.'},
+  {cat:'Культура', icon:'🎬', tone:'warm', title:'Театр для детей и юношества', rate:'609 оценок',
+   text:'Детские и подростковые спектакли, творческие студии.'},
+  {cat:'Природа', icon:'🌲', tone:'', title:'Северский природный парк', rate:'',
+   text:'Большой зелёный массив для прогулок, лыж и пикников.'},
+  {cat:'Природа', icon:'🦌', tone:'alt', title:'Северский зоопарк', rate:'867 оценок',
+   text:'Небольшой городской зоопарк — популярное место с детьми.'},
+  {cat:'Спорт', icon:'🎿', tone:'warm', title:'Лыжная база «Янтарь»', rate:'',
+   text:'Трассы, прокат и зимний сезон с декабря.'},
+  {cat:'Культура', icon:'🏤', tone:'', title:'Дом культуры им. Н. А. Островского', rate:'',
+   text:'Концерты, кружки и городские мероприятия.'}
+];
+
+const HISTORY = [
+  {year:'1949', title:'Начало строительства', text:'На месте будущего города появляется посёлок для строителей и работников секретного предприятия — будущего Сибирского химического комбината.'},
+  {year:'1954', title:'Город получает имя', text:'Посёлок получает статус города и современное название — Северск. Город строится как закрытый центр атомной отрасли.'},
+  {year:'1950–60-е', title:'Формирование закрытого города', text:'Появляются первые микрорайоны, школы, Дом культуры и театр. Северск становится городом с собственной инфраструктурой и особым укладом.'},
+  {year:'1990-е', title:'ЗАТО Северск', text:'Город официально закрепляет статус закрытого административно-территориального образования с пропускным режимом.'},
+  {year:'Сегодня', title:'Современный Северск', text:'Один из крупнейших городов Томской области: атомная промышленность, образование, спорт и активная городская жизнь.'}
+];
+
+const SEED_OPINIONS = [
+  {name:'Ирина', text:'Люблю Северск за то, что здесь тихо и всё рядом. До работы — 15 минут пешком, до леса — тоже.'},
+  {name:'Дмитрий', text:'Хочется больше мест, где можно посидеть с ноутбуком. Кофеен мало, а коворкинга нет совсем.'},
+  {name:'Ольга', text:'Выросла здесь и вернулась сюда же. Город маленький, но родной.'}
+];
+
+/* ---------- ХРАНИЛИЩЕ ---------- */
+const LS = {
+  get(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let userNews = LS.get('sv_news', []);
+let opinions = LS.get('sv_opinions', SEED_OPINIONS);
+const allNews = () => [...userNews, ...NEWS];
+
+/* ---------- РЕНДЕР ---------- */
+let activeCat = 'Все';
+let query = '';
+
+function matches(s){ return !query || s.toLowerCase().includes(query); }
+
+function renderNews(){
+  const cats = ['Все', ...new Set(allNews().map(n => n.cat))];
+  document.getElementById('newsChips').innerHTML = cats.map(c =>
+    `<button class="chip ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`).join('');
+
+  const list = allNews().filter(n =>
+    (activeCat==='Все' || n.cat===activeCat) &&
+    matches(n.title + ' ' + n.text + ' ' + n.cat));
+
+  const grid = document.getElementById('newsGrid');
+  if(!list.length){ grid.innerHTML = '<div class="empty">Ничего не нашлось — попробуйте другой запрос.</div>'; return; }
+
+  grid.innerHTML = list.map(n => `
+    <article class="card">
+      <div class="card-media ${n.tone||''}"><span class="card-tag">${n.cat}</span>${n.icon||'📰'}</div>
+      <div class="card-body">
+        <div class="card-date">${n.date}</div>
+        <h3>${n.title}</h3>
+        <p>${n.text}</p>
+        <div class="card-foot">
+          ${n.url ? `<a class="src" href="${n.url}" target="_blank" rel="noopener">Читать источник →</a>` : '<span class="src">Редакция</span>'}
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+function renderArticles(){
+  const list = ARTICLES.filter(a => matches(a.title + ' ' + a.text));
+  const grid = document.getElementById('articlesGrid');
+  grid.innerHTML = list.length ? list.map(a => `
+    <article class="card">
+      <div class="card-media ${a.tone||''}"><span class="card-tag">Статья</span>${a.icon}</div>
+      <div class="card-body">
+        <h3>${a.title}</h3>
+        <p>${a.text}</p>
+        <div class="card-foot"><span class="src">Скоро на сайте</span></div>
+      </div>
+    </article>`).join('') : '<div class="empty">Ничего не нашлось.</div>';
+}
+
+function renderAfisha(){
+  const list = AFISHA.filter(a => matches(a.title + ' ' + a.meta));
+  const box = document.getElementById('afishaList');
+  box.innerHTML = list.length ? list.map(a => `
+    <div class="event">
+      <div class="event-date"><b>${a.d}</b><small>${a.m}</small></div>
+      <div><h3>${a.title}</h3><div class="meta">${a.meta}</div></div>
+      <div class="when">${a.when}</div>
+    </div>`).join('') : '<div class="empty">Событий по запросу нет.</div>';
+}
+
+let activePlaceCat = 'Все';
+
+function renderPlaces(){
+  const cats = ['Все', 'Культура', 'Природа', 'Спорт'];
+  document.getElementById('placeChips').innerHTML = cats.map(c =>
+    `<button class="chip ${c===activePlaceCat?'active':''}" data-pcat="${c}">${c}</button>`).join('');
+
+  const list = PLACES.filter(p =>
+    (activePlaceCat==='Все' || p.cat===activePlaceCat) &&
+    matches(p.title + ' ' + p.text + ' ' + p.cat));
+
+  const grid = document.getElementById('placesGrid');
+  grid.innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <div class="card-media ${p.tone||''}"><span class="card-tag">${p.cat}</span>${p.icon}</div>
+      <div class="card-body">
+        <h3>${p.title}</h3>
+        <p>${p.text}</p>
+        <div class="card-foot">${p.rate ? `<span style="color:var(--accent);font-weight:700">★ ${p.rate}</span>` : '<span></span>'}</div>
+      </div>
+    </article>`).join('') : '<div class="empty">Мест по запросу нет.</div>';
+}
+
+function renderHistory(){
+  document.getElementById('timeline').innerHTML = HISTORY.map(h => `
+    <div class="tl-item">
+      <div class="tl-year">${h.year}</div>
+      <h3>${h.title}</h3>
+      <p>${h.text}</p>
+    </div>`).join('');
+}
+
+function renderOpinions(){
+  const box = document.getElementById('opinionsList');
+  box.innerHTML = opinions.map(o => `
+    <div class="opinion">
+      <div class="who">
+        <div class="avatar">${o.name.trim().charAt(0).toUpperCase()}</div>
+        <div><b>${o.name}</b><span>житель Северска</span></div>
+      </div>
+      <p>${o.text}</p>
+    </div>`).join('');
+}
+
+function renderAdminList(){
+  const box = document.getElementById('adminList');
+  if(!userNews.length){ box.innerHTML = '<div class="empty" style="padding:8px 0">Добавленных вами новостей пока нет.</div>'; return; }
+  box.innerHTML = userNews.map((n, i) => `
+    <div class="admin-item"><span>${n.title}</span>
+      <button data-del="${i}">Удалить</button></div>`).join('');
+}
+
+function renderAll(){ renderNews(); renderArticles(); renderAfisha(); renderPlaces(); renderHistory(); renderOpinions(); renderAdminList(); }
+
+/* ---------- СОБЫТИЯ ---------- */
+document.getElementById('newsChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if(!b) return;
+  activeCat = b.dataset.cat; renderNews();
+});
+
+document.getElementById('placeChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-pcat]'); if(!b) return;
+  activePlaceCat = b.dataset.pcat; renderPlaces();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  query = e.target.value.trim().toLowerCase();
+  renderNews(); renderArticles(); renderAfisha(); renderPlaces();
+});
+
+document.getElementById('opinionForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('opName').value.trim();
+  const text = document.getElementById('opText').value.trim();
+  if(!name || !text) return;
+  opinions.unshift({name, text});
+  LS.set('sv_opinions', opinions);
+  e.target.reset();
+  renderOpinions();
+});
+
+document.getElementById('subForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = document.getElementById('subEmail').value.trim();
+  const subs = LS.get('sv_subs', []);
+  if(!subs.includes(email)){ subs.push(email); LS.set('sv_subs', subs); }
+  e.target.reset();
+  alert('Готово! Подписка оформлена на ' + email);
+});
+
+/* ---------- АДМИНКА ---------- */
+const ADMIN_PASSWORD = 'admin'; // ← смените здесь
+let adminOpen = false;
+
+document.getElementById('adminLink').addEventListener('click', () => {
+  if(adminOpen){ document.getElementById('adminPanel').classList.remove('open'); adminOpen = false; return; }
+  const p = prompt('Пароль администратора:');
+  if(p === null) return;
+  if(p !== ADMIN_PASSWORD){ alert('Неверный пароль'); return; }
+  document.getElementById('adminPanel').classList.add('open');
+  adminOpen = true;
+  document.getElementById('adminPanel').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+document.getElementById('adAdd').addEventListener('click', () => {
+  const title = document.getElementById('adTitle').value.trim();
+  const text = document.getElementById('adText').value.trim();
+  const cat = document.getElementById('adCat').value;
+  if(!title || !text){ alert('Заполните заголовок и описание'); return; }
+  userNews.unshift({cat, date:'сегодня', icon:'📰', tone:'', title, text, url:''});
+  LS.set('sv_news', userNews);
+  document.getElementById('adTitle').value = '';
+  document.getElementById('adText').value = '';
+  renderNews(); renderAdminList();
+});
+
+document.getElementById('adminList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  userNews.splice(Number(b.dataset.del), 1);
+  LS.set('sv_news', userNews);
+  renderNews(); renderAdminList();
+});
+
+/* ---------- НАВИГАЦИЯ ---------- */
+document.querySelectorAll('nav.main a, footer a[href^="#"]').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('nav.main a').forEach(x => x.classList.remove('active'));
+    const same = document.querySelector(`nav.main a[href="${a.getAttribute('href')}"]`);
+    if(same) same.classList.add('active');
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>
